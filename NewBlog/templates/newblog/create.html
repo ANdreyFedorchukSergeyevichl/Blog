@@ -1,172 +1,188 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Blog Post</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-        
-        .form-wrapper {
-            background: white;
-            border-radius: 12px;
-            padding: 40px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-        
-        h1 {
-            color: #333;
-            margin-bottom: 30px;
-            font-size: 2em;
-        }
-        
-        .form-group {
-            margin-bottom: 24px;
-        }
-        
-        label {
-            display: block;
-            color: #555;
-            font-weight: 600;
-            margin-bottom: 8px;
-            font-size: 0.95em;
-        }
-        
-        .form-control {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
-            font-family: inherit;
-            transition: border-color 0.3s ease;
-        }
-        
-        .form-control:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        
-        textarea.form-control {
-            resize: vertical;
-            min-height: 300px;
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 12px;
-            margin-top: 30px;
-            flex-wrap: wrap;
-        }
-        
-        .btn {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1em;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            flex: 1;
-            min-width: 120px;
-            font-weight: 600;
-        }
-        
-        .btn-submit {
-            background-color: #48bb78;
-            color: white;
-            box-shadow: 0 4px 6px rgba(72, 187, 120, 0.3);
-        }
-        
-        .btn-submit:hover {
-            background-color: #38a169;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(72, 187, 120, 0.4);
-        }
-        
-        .btn-cancel {
-            background-color: #e0e0e0;
-            color: #333;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        
-        .btn-cancel:hover {
-            background-color: #d0d0d0;
-            transform: translateY(-2px);
-        }
-        
-        .btn-cancel a {
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-        
-        @media (max-width: 768px) {
-            .form-wrapper {
-                padding: 24px;
-            }
-            
-            h1 {
-                font-size: 1.5em;
-            }
-            
-            .button-group {
-                flex-direction: column;
-            }
-            
-            .btn {
-                flex: none;
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="form-wrapper">
-            <h1>Create New Blog Post</h1>
-            
-            <form method="POST">
-                {% csrf_token %}
-                
-                <div class="form-group">
-                    {{ form.title.label_tag }}
-                    {{ form.title }}
-                </div>
-                
-                <div class="form-group">
-                    {{ form.content.label_tag }}
-                    {{ form.content }}
-                </div>
-                
-                {% if form.errors %}
-                    <div style="background-color: #fee; color: #c00; padding: 12px; border-radius: 8px; margin-bottom: 20px;">
-                        {{ form.errors }}
-                    </div>
-                {% endif %}
-                
-                <div class="button-group">
-                    <button type="submit" class="btn btn-submit">Publish Post</button>
-                    <a href="{% url 'post_list' %}" class="btn btn-cancel">Cancel</a>
-                </div>
-            </form>
+{% extends 'newblog/base.html' %}
+
+{% block title %}Create Post - Blog{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .form-wrapper.wide {
+        max-width: 800px;
+    }
+    
+    .create-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 1.5em;
+        color: white;
+    }
+    
+    textarea.form-control {
+        min-height: 300px;
+    }
+    
+    .char-count {
+        text-align: right;
+        font-size: 0.85em;
+        color: #999;
+        margin-top: 5px;
+    }
+    
+    .preview-section {
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 2px dashed #e0e0e0;
+    }
+    
+    .preview-section h3 {
+        color: #333;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .preview-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        border-left: 4px solid #3498db;
+    }
+    
+    .preview-title {
+        font-size: 1.4em;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    
+    .preview-content {
+        color: #555;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+    
+    .preview-empty {
+        color: #999;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-wrapper wide">
+        <div class="form-header">
+            <div class="create-icon">
+                <span>&#9997;</span>
+            </div>
+            <h1>Create New Post</h1>
+            <p>Share your thoughts with the world</p>
         </div>
+        
+        <form method="POST" id="createForm">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="form-error">
+                    {{ form.errors }}
+                </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="id_title">Title</label>
+                {{ form.title }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_content">Content</label>
+                {{ form.content }}
+                <div class="char-count">
+                    <span id="charCount">0</span> characters
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h3>
+                    <span>&#128065;</span> Preview
+                </h3>
+                <div class="preview-card">
+                    <h4 class="preview-title" id="previewTitle">
+                        <span class="preview-empty">Your title will appear here...</span>
+                    </h4>
+                    <div class="preview-content" id="previewContent">
+                        <span class="preview-empty">Start writing to see a preview...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button type="submit" class="btn btn-success">Publish Post</button>
+                <a href="{% url 'post_list' %}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const titleInput = document.getElementById('id_title');
+    const contentInput = document.getElementById('id_content');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewContent = document.getElementById('previewContent');
+    const charCount = document.getElementById('charCount');
+    
+    function updatePreview() {
+        // Update title preview
+        if (titleInput.value.trim()) {
+            previewTitle.innerHTML = titleInput.value;
+        } else {
+            previewTitle.innerHTML = '<span class="preview-empty">Your title will appear here...</span>';
+        }
+        
+        // Update content preview
+        if (contentInput.value.trim()) {
+            previewContent.innerHTML = contentInput.value;
+        } else {
+            previewContent.innerHTML = '<span class="preview-empty">Start writing to see a preview...</span>';
+        }
+        
+        // Update character count
+        charCount.textContent = contentInput.value.length;
+    }
+    
+    titleInput.addEventListener('input', updatePreview);
+    contentInput.addEventListener('input', updatePreview);
+    
+    // Initial preview update
+    updatePreview();
+    
+    // Form validation
+    document.getElementById('createForm').addEventListener('submit', function(e) {
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        
+        if (!title) {
+            e.preventDefault();
+            alert('Please enter a title for your post');
+            titleInput.focus();
+            return;
+        }
+        
+        if (!content) {
+            e.preventDefault();
+            alert('Please write some content for your post');
+            contentInput.focus();
+            return;
+        }
+    });
+</script>
+{% endblock %}

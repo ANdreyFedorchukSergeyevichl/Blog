@@ -1,271 +1,348 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog - Welcome</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+{% extends 'newblog/base.html' %}
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
+{% block title %}Blog - Welcome{% endblock %}
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
+{% block extra_css %}
+<style>
+    header {
+        text-align: center;
+        margin-bottom: 50px;
+        padding: 40px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
 
+    header h1 {
+        font-size: 3em;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-weight: 700;
+        flex: 1;
+        min-width: 200px;
+    }
+
+    header p {
+        color: #7f8c8d;
+        font-size: 1.1em;
+        width: 100%;
+    }
+
+    .posts-section {
+        display: grid;
+        gap: 30px;
+    }
+
+    .post-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .post-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .post-header {
+        padding: 30px;
+        border-left: 4px solid #3498db;
+    }
+
+    .post-title {
+        font-size: 1.8em;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .post-meta {
+        display: flex;
+        gap: 20px;
+        font-size: 0.9em;
+        color: #95a5a6;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+    }
+
+    .post-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .post-content {
+        padding: 0 30px 30px 30px;
+        color: #555;
+        line-height: 1.8;
+    }
+
+    .post-footer {
+        padding: 20px 30px;
+        background-color: #f8f9fa;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        border-top: 1px solid #eee;
+    }
+
+    .post-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    /* Comments Section */
+    .comments-section {
+        padding: 25px 30px;
+        background-color: #fafbfc;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .comments-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .comments-header h3 {
+        font-size: 1.1em;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .comment-item {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        border-left: 3px solid #3498db;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .comment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+
+    .comment-author {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .comment-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.8em;
+    }
+
+    .comment-author-info strong {
+        display: block;
+        color: #2c3e50;
+        font-size: 0.95em;
+    }
+
+    .comment-author-info span {
+        color: #95a5a6;
+        font-size: 0.8em;
+    }
+
+    .comment-content {
+        color: #555;
+        line-height: 1.6;
+    }
+
+    .no-comments {
+        color: #95a5a6;
+        font-size: 0.9em;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .no-posts {
+        text-align: center;
+        padding: 80px 20px;
+        color: #7f8c8d;
+    }
+
+    .no-posts-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .no-posts h2 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .author-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7em;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
         header {
+            flex-direction: column;
             text-align: center;
-            margin-bottom: 50px;
-            padding: 40px 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
         }
 
         header h1 {
-            font-size: 3em;
-            color: #2c3e50;
-            margin-bottom: 10px;
-            font-weight: 700;
-            flex: 1;
-            min-width: 200px;
-        }
-
-        header p {
-            color: #7f8c8d;
-            font-size: 1.1em;
-            width: 100%;
-        }
-
-        .btn-create {
-            background-color: #48bb78;
-            color: white;
-            padding: 12px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1em;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: background-color 0.3s ease, transform 0.2s ease;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            font-weight: 600;
-        }
-
-        .btn-create:hover {
-            background-color: #38a169;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .posts-section {
-            display: grid;
-            gap: 30px;
-        }
-
-        .post-card {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .post-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .post-header {
-            padding: 30px;
-            border-left: 4px solid #3498db;
+            font-size: 2em;
         }
 
         .post-title {
-            font-size: 1.8em;
-            color: #2c3e50;
-            margin-bottom: 10px;
-            font-weight: 600;
+            font-size: 1.4em;
         }
 
-        .post-meta {
-            display: flex;
-            gap: 15px;
-            font-size: 0.9em;
-            color: #95a5a6;
-            margin-bottom: 15px;
-        }
-
-        .post-meta-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .post-content {
-            padding: 0 30px 30px 30px;
-            color: #555;
-            line-height: 1.6;
-            max-height: 150px;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .post-header, .post-content, .post-footer, .comments-section {
+            padding: 20px;
         }
 
         .post-footer {
-            padding: 15px 30px;
-            background-color: #f8f9fa;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: stretch;
         }
 
-        .read-more {
-            display: inline-block;
-            color: #3498db;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.3s ease;
+        .post-actions {
+            justify-content: center;
         }
+    }
+</style>
+{% endblock %}
 
-        .read-more:hover {
-            color: #2980b9;
-            text-decoration: underline;
-        }
-
-        .btn-delete {
-            background-color: #e74c3c;
-            color: white;
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.9em;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: background-color 0.3s ease;
-            font-weight: 600;
-        }
-
-        .btn-delete:hover {
-            background-color: #c0392b;
-        }
-
-        .no-posts {
-            text-align: center;
-            padding: 60px 20px;
-            color: #7f8c8d;
-            font-size: 1.1em;
-        }
-
-        @media (max-width: 768px) {
-            header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            header h1 {
-                font-size: 2em;
-            }
-
-            .post-title {
-                font-size: 1.4em;
-            }
-
-            .post-header {
-                padding: 20px;
-            }
-
-            .post-content {
-                padding: 0 20px 20px 20px;
-            }
-
-            .post-footer {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .btn-create {
-                width: 100%;
-                text-align: center;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <header>
-            <div>
-                <h1>Welcome to the Blog</h1>
-                <p>Discover amazing stories and insights</p>
-            </div>
-            <a href="{% url 'create_post' %}" class="btn-create">+ New Post</a>
-        </header>
-
-        <div class="posts-section">
-            {% if posts %}
-                {% for post in posts %}
-                    <article class="post-card">
-                        <div class="post-header">
-                            <h2 class="post-title">{{ post.title }}</h2>
-                            <div class="post-meta">
-                                <div class="post-meta-item">
-                                    📅 <time datetime="{{ post.published_date|date:'c' }}">{{ post.published_date|date:'M d, Y' }}</time>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="post-content">
-                            {{ post.content|truncatewords:30 }}
-                        </div>
-                        <div class="post-footer">
-                            <a href="#" class="read-more">Read More →</a>
-                            <a href="{% url 'delete_post' post.id %}" class="btn-delete">Delete</a>
-                        </div>
-                        <div style="width: 100%; margin-top: 20px; padding: 20px 30px; border-top: 1px solid #e0e0e0; background-color: #fafbfc;">
-                            <h3 style="font-size: 1.1em; margin-bottom: 15px; color: #2c3e50; font-weight: 600;">Comments ({{ post.comments.count }})</h3>
-                            
-                            {% if post.comments.all %}
-                                <div style="margin-bottom: 20px;">
-                                    {% for comment in post.comments.all %}
-                                        <div style="background: white; padding: 12px 15px; border-radius: 6px; margin-bottom: 10px; border-left: 3px solid #3498db;">
-                                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                                                <div>
-                                                    <strong style="color: #2c3e50; display: block;">{{ comment.author }}</strong>
-                                                    <span style="color: #95a5a6; font-size: 0.85em;">{{ comment.created_date|date:'M d, Y \a\t H:i' }}</span>
-                                                </div>
-                                                <a href="{% url 'delete_comment' comment.id %}" style="font-size: 0.85em; color: #e74c3c; text-decoration: none; font-weight: 600; cursor: pointer;">Delete</a>
-                                            </div>
-                                            <p style="margin: 0; color: #555; line-height: 1.5;">{{ comment.content }}</p>
-                                        </div>
-                                    {% endfor %}
-                                </div>
-                            {% else %}
-                                <p style="color: #95a5a6; font-size: 0.9em; margin: 0;">No comments yet. Be the first to comment!</p>
-                            {% endif %}
-                            
-                            <a href="{% url 'add_comment' post.id %}" style="color: #3498db; text-decoration: none; font-weight: 600; font-size: 0.95em; display: inline-block; margin-top: 10px;">+ Add Comment</a>
-                        </div>
-                    </article>
-                {% endfor %}
-            {% else %}
-                <div class="no-posts">
-                    <p>No blog posts yet. Check back soon!</p>
-                </div>
-            {% endif %}
+{% block content %}
+<div class="container">
+    <header>
+        <div>
+            <h1>Welcome to the Blog</h1>
+            <p>Discover amazing stories and insights</p>
         </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'create_post' %}" class="btn btn-success">+ New Post</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-primary">Login to Post</a>
+        {% endif %}
+    </header>
+
+    <div class="posts-section">
+        {% if posts %}
+            {% for post in posts %}
+                <article class="post-card">
+                    <div class="post-header">
+                        <h2 class="post-title">{{ post.title }}</h2>
+                        <div class="post-meta">
+                            <div class="post-meta-item">
+                                <span>&#128197;</span>
+                                <time datetime="{{ post.published_date|date:'c' }}">{{ post.published_date|date:'M d, Y' }}</time>
+                            </div>
+                            {% if post.author %}
+                                <div class="post-meta-item">
+                                    <span>&#128100;</span>
+                                    <span>{{ post.author.username }}</span>
+                                    {% if user.is_authenticated and post.author == user %}
+                                        <span class="author-badge">You</span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="post-content">
+                        {{ post.content|truncatewords:50 }}
+                    </div>
+                    
+                    <div class="post-footer">
+                        <span class="post-meta-item">
+                            <span>&#128172;</span>
+                            {{ post.comments.count }} comment{{ post.comments.count|pluralize }}
+                        </span>
+                        
+                        <div class="post-actions">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'add_comment' post.id %}" class="btn btn-primary btn-sm">Add Comment</a>
+                                {% if post.author == user or user.is_superuser %}
+                                    <a href="{% url 'delete_post' post.id %}" class="btn btn-danger btn-sm">Delete</a>
+                                {% endif %}
+                            {% else %}
+                                <a href="{% url 'login' %}?next={% url 'add_comment' post.id %}" class="btn btn-outline btn-sm">Login to Comment</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Comments Section -->
+                    <div class="comments-section">
+                        <div class="comments-header">
+                            <h3>Comments ({{ post.comments.count }})</h3>
+                        </div>
+                        
+                        {% if post.comments.all %}
+                            {% for comment in post.comments.all %}
+                                <div class="comment-item">
+                                    <div class="comment-header">
+                                        <div class="comment-author">
+                                            <div class="comment-avatar">
+                                                {{ comment.get_author_display|first|upper }}
+                                            </div>
+                                            <div class="comment-author-info">
+                                                <strong>
+                                                    {{ comment.get_author_display }}
+                                                    {% if user.is_authenticated and comment.author == user %}
+                                                        <span class="author-badge">You</span>
+                                                    {% endif %}
+                                                </strong>
+                                                <span>{{ comment.created_date|date:'M d, Y \a\t H:i' }}</span>
+                                            </div>
+                                        </div>
+                                        {% if user.is_authenticated and comment.author == user or user.is_superuser %}
+                                            <form method="POST" action="{% url 'delete_comment' comment.id %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this comment?')">Delete</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                    <p class="comment-content">{{ comment.content }}</p>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="no-comments">No comments yet. Be the first to share your thoughts!</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="no-posts">
+                <div class="no-posts-icon">&#128221;</div>
+                <h2>No posts yet</h2>
+                <p>Be the first to share something amazing!</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_post' %}" class="btn btn-success" style="margin-top: 20px;">Create First Post</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-primary" style="margin-top: 20px;">Sign Up to Post</a>
+                {% endif %}
+            </div>
+        {% endif %}
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

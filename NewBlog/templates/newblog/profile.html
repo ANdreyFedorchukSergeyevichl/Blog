@@ -1,0 +1,255 @@
+{% extends 'newblog/base.html' %}
+
+{% block title %}Profile - {{ user.username }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 60px 20px;
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+        border-radius: 0 0 20px 20px;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 3em;
+        color: #667eea;
+        font-weight: 700;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .profile-name {
+        font-size: 2em;
+        margin-bottom: 5px;
+    }
+    
+    .profile-email {
+        opacity: 0.9;
+        margin-bottom: 15px;
+    }
+    
+    .profile-stats {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-top: 20px;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2em;
+        font-weight: 700;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.9em;
+        opacity: 0.9;
+    }
+    
+    .profile-content {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    
+    .section {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .section-title {
+        font-size: 1.4em;
+        color: #2c3e50;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .item-card {
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border-left: 4px solid #3498db;
+        transition: transform 0.2s ease;
+    }
+    
+    .item-card:hover {
+        transform: translateX(5px);
+    }
+    
+    .item-card.comment {
+        border-left-color: #667eea;
+    }
+    
+    .item-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 8px;
+        font-size: 1.1em;
+    }
+    
+    .item-meta {
+        font-size: 0.85em;
+        color: #95a5a6;
+        margin-bottom: 10px;
+    }
+    
+    .item-content {
+        color: #555;
+        line-height: 1.5;
+    }
+    
+    .item-actions {
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #95a5a6;
+    }
+    
+    .empty-state-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+    
+    @media (max-width: 768px) {
+        .profile-stats {
+            gap: 20px;
+        }
+        
+        .stat-number {
+            font-size: 1.5em;
+        }
+        
+        .section {
+            padding: 20px;
+        }
+        
+        .section-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <div class="profile-avatar">{{ user.username|first|upper }}</div>
+    <h1 class="profile-name">{{ user.username }}</h1>
+    <p class="profile-email">{{ user.email }}</p>
+    
+    <div class="profile-stats">
+        <div class="stat-item">
+            <span class="stat-number">{{ user_posts.count }}</span>
+            <span class="stat-label">Posts</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ user_comments.count }}</span>
+            <span class="stat-label">Comments</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ user.date_joined|timesince }}</span>
+            <span class="stat-label">Member</span>
+        </div>
+    </div>
+</div>
+
+<div class="profile-content">
+    <!-- My Posts Section -->
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>&#128221;</span> My Posts
+            </h2>
+            <a href="{% url 'create_post' %}" class="btn btn-success btn-sm">+ New Post</a>
+        </div>
+        
+        {% if user_posts %}
+            {% for post in user_posts %}
+                <div class="item-card">
+                    <div class="item-title">{{ post.title }}</div>
+                    <div class="item-meta">
+                        Published on {{ post.published_date|date:'M d, Y' }} &bull; {{ post.comments.count }} comment{{ post.comments.count|pluralize }}
+                    </div>
+                    <div class="item-content">{{ post.content|truncatewords:25 }}</div>
+                    <div class="item-actions">
+                        <a href="{% url 'delete_post' post.id %}" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">&#128221;</div>
+                <p>You haven't written any posts yet.</p>
+                <a href="{% url 'create_post' %}" class="btn btn-success" style="margin-top: 15px;">Write Your First Post</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- My Comments Section -->
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>&#128172;</span> My Comments
+            </h2>
+        </div>
+        
+        {% if user_comments %}
+            {% for comment in user_comments %}
+                <div class="item-card comment">
+                    <div class="item-meta">
+                        On "{{ comment.post.title }}" &bull; {{ comment.created_date|date:'M d, Y' }}
+                    </div>
+                    <div class="item-content">{{ comment.content }}</div>
+                    <div class="item-actions">
+                        <form method="POST" action="{% url 'delete_comment' comment.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this comment?')">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">&#128172;</div>
+                <p>You haven't made any comments yet.</p>
+                <a href="{% url 'post_list' %}" class="btn btn-primary" style="margin-top: 15px;">Browse Posts</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

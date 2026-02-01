@@ -1,0 +1,243 @@
+{% extends 'newblog/base.html' %}
+
+{% block title %}Register - Blog{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .register-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 2em;
+        color: white;
+    }
+    
+    .password-requirements {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 0.85em;
+        color: #666;
+    }
+    
+    .password-requirements h4 {
+        margin-bottom: 8px;
+        color: #333;
+        font-size: 0.95em;
+    }
+    
+    .password-requirements ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+    
+    .password-requirements li {
+        margin-bottom: 4px;
+    }
+    
+    .password-requirements li.valid {
+        color: #48bb78;
+    }
+    
+    .password-requirements li.invalid {
+        color: #e74c3c;
+    }
+    
+    .password-toggle {
+        position: relative;
+    }
+    
+    .password-toggle .toggle-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #999;
+        font-size: 1.1em;
+    }
+    
+    .password-strength {
+        height: 4px;
+        border-radius: 2px;
+        margin-top: 8px;
+        background: #e0e0e0;
+        overflow: hidden;
+    }
+    
+    .password-strength-bar {
+        height: 100%;
+        width: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .strength-weak { background: #e74c3c; width: 33%; }
+    .strength-medium { background: #f39c12; width: 66%; }
+    .strength-strong { background: #48bb78; width: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-wrapper">
+        <div class="form-header">
+            <div class="register-icon">
+                <span>&#128221;</span>
+            </div>
+            <h1>Create Account</h1>
+            <p>Join our community and start blogging</p>
+        </div>
+        
+        <form method="POST" id="registerForm">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="form-error" style="margin-top: 5px;">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_email">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="form-error" style="margin-top: 5px;">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password1">Password</label>
+                <div class="password-toggle">
+                    {{ form.password1 }}
+                    <button type="button" class="toggle-btn" onclick="togglePassword('id_password1', this)">
+                        <span>&#128065;</span>
+                    </button>
+                </div>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="strengthBar"></div>
+                </div>
+                {% if form.password1.errors %}
+                    <div class="form-error" style="margin-top: 5px;">{{ form.password1.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password2">Confirm Password</label>
+                <div class="password-toggle">
+                    {{ form.password2 }}
+                    <button type="button" class="toggle-btn" onclick="togglePassword('id_password2', this)">
+                        <span>&#128065;</span>
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                    <div class="form-error" style="margin-top: 5px;">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="password-requirements">
+                <h4>Password Requirements:</h4>
+                <ul>
+                    <li id="req-length">At least 8 characters</li>
+                    <li id="req-letter">Contains letters</li>
+                    <li id="req-number">Contains numbers</li>
+                    <li id="req-match">Passwords match</li>
+                </ul>
+            </div>
+            
+            <div class="button-group">
+                <button type="submit" class="btn btn-success">Create Account</button>
+            </div>
+        </form>
+        
+        <div class="form-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('span');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.innerHTML = '&#128064;';
+        } else {
+            input.type = 'password';
+            icon.innerHTML = '&#128065;';
+        }
+    }
+    
+    // Password strength checker
+    const password1 = document.getElementById('id_password1');
+    const password2 = document.getElementById('id_password2');
+    const strengthBar = document.getElementById('strengthBar');
+    
+    password1.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        
+        // Check requirements
+        const hasLength = password.length >= 8;
+        const hasLetter = /[a-zA-Z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        
+        updateRequirement('req-length', hasLength);
+        updateRequirement('req-letter', hasLetter);
+        updateRequirement('req-number', hasNumber);
+        
+        if (hasLength) strength++;
+        if (hasLetter) strength++;
+        if (hasNumber) strength++;
+        if (password.length >= 12) strength++;
+        
+        // Update strength bar
+        strengthBar.className = 'password-strength-bar';
+        if (strength <= 1) {
+            strengthBar.classList.add('strength-weak');
+        } else if (strength <= 2) {
+            strengthBar.classList.add('strength-medium');
+        } else {
+            strengthBar.classList.add('strength-strong');
+        }
+        
+        checkPasswordMatch();
+    });
+    
+    password2.addEventListener('input', checkPasswordMatch);
+    
+    function checkPasswordMatch() {
+        const match = password1.value === password2.value && password2.value !== '';
+        updateRequirement('req-match', match);
+    }
+    
+    function updateRequirement(id, valid) {
+        const element = document.getElementById(id);
+        element.classList.remove('valid', 'invalid');
+        element.classList.add(valid ? 'valid' : 'invalid');
+    }
+</script>
+{% endblock %}

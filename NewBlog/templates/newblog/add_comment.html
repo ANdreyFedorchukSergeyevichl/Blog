@@ -1,180 +1,141 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Comment</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-        
-        .form-wrapper {
-            background: white;
-            border-radius: 12px;
-            padding: 40px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-        
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 2em;
-        }
-        
-        .post-title {
-            color: #667eea;
-            font-size: 1.1em;
-            margin-bottom: 30px;
-            font-weight: 500;
-        }
-        
-        .form-group {
-            margin-bottom: 24px;
-        }
-        
-        label {
-            display: block;
-            color: #555;
-            font-weight: 600;
-            margin-bottom: 8px;
-            font-size: 0.95em;
-        }
-        
-        .form-control {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
-            font-family: inherit;
-            transition: border-color 0.3s ease;
-        }
-        
-        .form-control:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        
-        textarea.form-control {
-            resize: vertical;
-            min-height: 150px;
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 12px;
-            margin-top: 30px;
-            flex-wrap: wrap;
-        }
-        
-        .btn {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1em;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            flex: 1;
-            min-width: 120px;
-            font-weight: 600;
-        }
-        
-        .btn-submit {
-            background-color: #3498db;
-            color: white;
-            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
-        }
-        
-        .btn-submit:hover {
-            background-color: #2980b9;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.4);
-        }
-        
-        .btn-cancel {
-            background-color: #e0e0e0;
-            color: #333;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        
-        .btn-cancel:hover {
-            background-color: #d0d0d0;
-            transform: translateY(-2px);
-        }
-        
-        .btn-cancel a {
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-        
-        @media (max-width: 768px) {
-            .form-wrapper {
-                padding: 24px;
-            }
-            
-            h1 {
-                font-size: 1.5em;
-            }
-            
-            .button-group {
-                flex-direction: column;
-            }
-            
-            .btn {
-                flex: none;
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="form-wrapper">
+{% extends 'newblog/base.html' %}
+
+{% block title %}Add Comment - Blog{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .comment-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 1.5em;
+        color: white;
+    }
+    
+    .post-reference {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        border-left: 4px solid #3498db;
+    }
+    
+    .post-reference-label {
+        color: #95a5a6;
+        font-size: 0.85em;
+        margin-bottom: 5px;
+    }
+    
+    .post-reference-title {
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+    
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        background: #e8f4fc;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+    
+    .user-details span {
+        display: block;
+    }
+    
+    .user-details .user-name {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .user-details .user-label {
+        font-size: 0.85em;
+        color: #95a5a6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-wrapper">
+        <div class="form-header">
+            <div class="comment-icon">
+                <span>&#128172;</span>
+            </div>
             <h1>Add Comment</h1>
-            <p class="post-title">On: "{{ post.title }}"</p>
-            
-            <form method="POST">
-                {% csrf_token %}
-                
-                <div class="form-group">
-                    {{ form.author.label_tag }}
-                    {{ form.author }}
-                </div>
-                
-                <div class="form-group">
-                    {{ form.content.label_tag }}
-                    {{ form.content }}
-                </div>
-                
-                {% if form.errors %}
-                    <div style="background-color: #fee; color: #c00; padding: 12px; border-radius: 8px; margin-bottom: 20px;">
-                        {{ form.errors }}
-                    </div>
-                {% endif %}
-                
-                <div class="button-group">
-                    <button type="submit" class="btn btn-submit">Post Comment</button>
-                    <a href="{% url 'post_list' %}" class="btn btn-cancel">Cancel</a>
-                </div>
-            </form>
+            <p>Share your thoughts on this post</p>
         </div>
+        
+        <div class="post-reference">
+            <div class="post-reference-label">Commenting on:</div>
+            <div class="post-reference-title">{{ post.title }}</div>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar">{{ user.username|first|upper }}</div>
+            <div class="user-details">
+                <span class="user-name">{{ user.username }}</span>
+                <span class="user-label">Posting as</span>
+            </div>
+        </div>
+        
+        <form method="POST" id="commentForm">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="form-error">
+                    {{ form.errors }}
+                </div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="id_content">Your Comment</label>
+                {{ form.content }}
+            </div>
+            
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Post Comment</button>
+                <a href="{% url 'post_list' %}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('commentForm').addEventListener('submit', function(e) {
+        const content = document.getElementById('id_content').value.trim();
+        
+        if (!content) {
+            e.preventDefault();
+            alert('Please write a comment before submitting');
+            document.getElementById('id_content').focus();
+        }
+    });
+</script>
+{% endblock %}
